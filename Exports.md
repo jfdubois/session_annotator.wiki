@@ -2,6 +2,10 @@
 
 The session library provides JSON and readable text downloads. Both include all transcript lines, including lines that are still unreviewed.
 
+![Workspace session card with JSON and text export controls](images/workspace.png)
+
+*Choose either download action on a session card to generate its export.*
+
 ## Annotated JSON
 
 The JSON export contains three top-level fields:

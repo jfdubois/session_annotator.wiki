@@ -21,3 +21,7 @@ Tap a reusable speaker tag to assign it. **Add speaker** creates a speaker that 
 Each explicit choice is saved by the server. If the line was stopped at an automatic review gate, playback resumes from the line boundary. The optional persistent assignment mode can apply the selected speaker or Irrelevant to subsequent unreviewed lines; turn it off to return to the normal review gate.
 
 The saved position and annotations can be restored by reloading or opening the session on another signed-in device. Restored playback remains paused.
+
+![Session player with synthetic transcript context, playback controls, progress, and speaker choices](images/session-player.png)
+
+*An unreviewed line is held for an explicit speaker or system-tag choice.*

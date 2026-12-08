@@ -10,6 +10,10 @@ Session Annotator is distributed as a Docker Compose application. The same Compo
 4. Start the service with `docker compose up --build -d`.
 5. Open `http://127.0.0.1:8080` and sign in.
 
+![Session Annotator owner sign-in form](images/sign-in.png)
+
+*The sign-in form appears before the private workspace.*
+
 The default network binding is loopback. For access from a trusted private LAN, set `APP_BIND_IP` to the host's private LAN address. Do not expose the service through public port forwarding. For access outside the LAN, use a private authenticated network such as a VPN.
 
 ## Portainer Git-backed Stack

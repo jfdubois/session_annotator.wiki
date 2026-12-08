@@ -13,6 +13,10 @@ Open the address configured for your installation and sign in with the owner pas
 
 The application validates transcript segments and the audio pairing. It retains the uploaded source files; annotations are stored separately.
 
+![Import form for a session name, transcript JSON, and FLAC recording](images/import-form.png)
+
+*Choose the matching transcript and recording, then give the session a name.*
+
 ## Review a line
 
 The player follows the recording and shows the current transcript line with surrounding context. Playback stops at an unreviewed line. Choose a speaker, **Unknown**, or **Irrelevant** to record the review. An explicit choice saves to the server and guided playback resumes from the end of the line unless playback was manually paused.

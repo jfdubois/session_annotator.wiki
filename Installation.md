@@ -1,14 +1,18 @@
 # Installation
 
-Session Annotator is distributed as a Docker Compose application. The same Compose file supports a local Docker host and a Git-backed Portainer Stack.
+Session Annotator is distributed as a Docker Compose application. The Compose stack includes the web app and a separate Speaches speech recognition service. You can start the app alone for text-only or browser speech use, or start both containers to enable private self-hosted recognition. The same Compose file supports a local Docker host and a Git-backed Portainer Stack.
 
 ## Docker Compose
 
 1. Clone the project and copy `.env.example` to `.env`.
 2. Set `APP_PASSWORD` to a unique password of at least 12 characters and `APP_SECRET` to a random secret of at least 32 characters.
 3. Set `DATA_PATH` to the persistent host directory for uploaded recordings and transcripts. The default `./data` is suitable for a local installation.
-4. Start the service with `docker compose up --build -d`.
+4. Start the web app and Speaches service with `docker compose up --build -d`. To run without the self-hosted service, use `docker compose up --build -d annotator`.
 5. Open `http://127.0.0.1:8080` and sign in.
+
+The default recognition method is **None (text only)**, so starting only the app is supported. Choose **Browser speech service** in Settings to use browser-provided recognition, or **Self-hosted** to use the Speaches container. For self-hosted recognition, the first preparation downloads the multilingual Whisper model into the persistent `session-annotator_speaches_models` volume. The app shows its readiness state; allow the download to finish before recording. The model supports the 100 recognition languages listed in Settings, including English and French, without separate language packs.
+
+Browser microphone recording requires permission and a secure context (HTTPS or localhost). Browser speech recognition may process audio through an online service selected by the browser. Self-hosted mode sends audio to the separate Speaches container on the Compose network.
 
 ![Session Annotator owner sign-in form](images/sign-in.png)
 
@@ -29,7 +33,7 @@ Create a Stack from the project's Git repository and use `docker-compose.yml` as
 | `DATA_PATH` | Persistent host directory for session media | `/path/on/host/session-data` |
 | `PUBLIC_BASE_URL` | HTTPS origin, when configured | Leave empty for private HTTP |
 
-Use a fixed `DATA_PATH` across Stack updates. The Docker Compose project creates and uses the persistent named volume `annotator_db` for SQLite. Keep this volume when recreating the Stack.
+Use a fixed `DATA_PATH` across Stack updates. The Docker Compose project creates and uses the persistent named volume `annotator_db` for SQLite. The optional speech service stores downloaded model files in `session-annotator_speaches_models`. Keep these volumes when recreating the Stack. To omit the speech service, start only the `annotator` service; the configured default remains text-only.
 
 ## Existing data layout
 

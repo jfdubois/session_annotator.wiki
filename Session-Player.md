@@ -22,6 +22,14 @@ Each explicit choice is saved by the server. If the line was stopped at an autom
 
 The saved position and annotations can be restored by reloading or opening the session on another signed-in device. Restored playback remains paused.
 
-![Session player with synthetic transcript context, playback controls, progress, and speaker choices](images/session-player.png)
+![Session player with synthetic transcript context, an edited badge, playback controls, and speaker choices](images/session-player.png)
 
 *An unreviewed line is held for an explicit speaker or system-tag choice.*
+
+## Speech-assisted correction
+
+The correction control sits beside playback speed. Its icon changes with the selected method: microphone for browser or self-hosted speech recognition, pencil for **None (text only)**. Start recording, say the replacement, then stop and review the generated draft. Choose **Accept correction** to save it. The line then waits for a speaker assignment before guided playback continues.
+
+An edit badge appears on a corrected line, including when you return to it. You can edit the saved correction again at any time. The accepted replacement is additive annotation data; it does not overwrite the uploaded transcript. The JSON export uses the accepted correction while preserving the original source file on the server.
+
+Browser recognition requires microphone permission. Depending on the browser, it may send audio to the browser's configured speech service. Self-hosted recognition records through the browser microphone and sends the audio to the separately running private Speaches service. Microphone recording requires a secure browser context (HTTPS or localhost). **None** provides typed correction without recording audio.

@@ -1,6 +1,6 @@
 # Settings
 
-Settings contain reusable speaker tags and a playback preference shared across the workspace.
+Settings contain reusable speaker tags and workspace-wide playback, speech recognition, and interface language preferences.
 
 ## Speaker tags
 
@@ -21,3 +21,23 @@ The **Skip to the next sentence after assigning a speaker** preference is off by
 ![Playback preference setting](images/playback-settings.png)
 
 *The optional sentence advance preference is off by default.*
+
+## Speech recognition
+
+The default recognition method is **None (text only)**. Choose one of these methods:
+
+- **None (text only):** the player opens the correction editor for keyboard input, including Gboard voice typing when available on the device.
+- **Browser speech service:** uses browser-provided speech recognition. Grant microphone access when prompted. The browser may use an online service to process audio; behavior and availability vary by browser.
+- **Self-hosted:** records in the browser and sends the audio to the separate Speaches container in the private Docker stack. Browser microphone access still requires permission and a secure context (HTTPS or localhost).
+
+![Speech recognition method and language settings](images/speech-settings.png)
+
+*The method, recognition language, model readiness, and interface language have separate controls.*
+
+Self-hosted recognition uses one multilingual Whisper model, downloaded on demand the first time it is prepared. The app displays checking, preparing, ready, or unavailable status. Wait for **Ready** before recording. One model supports the 100 recognition languages offered by the app, including English and French; changing languages does not download another pack. The browser provider may support a different set of languages.
+
+## Interface language
+
+Choose **English** or **Français (international)** in **Settings → Language**. This setting changes interface labels and messages, not the language used to recognize speech. Select recognition language separately.
+
+![Interface language setting](images/language-settings.png)

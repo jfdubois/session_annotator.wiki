@@ -10,7 +10,7 @@ Each card displays the session name, transcript line count, recording duration, 
 
 Use **Import JSON + FLAC** to add a session from matching source files. **Refresh** reloads the session list from the server.
 
-![Session workspace with synthetic progress and session actions](images/workspace.png)
+![Session Annotator workspace with a synthetic demo session and session actions](images/workspace.png)
 
 *Session cards show review progress, saved playback position, and available actions.*
 

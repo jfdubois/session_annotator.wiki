@@ -22,18 +22,56 @@ The default network binding is loopback. For access from a trusted private LAN, 
 
 ## Portainer Git-backed Stack
 
-Create a Stack from the project's Git repository and use `docker-compose.yml` as the Compose path. Supply the following values in the Stack's environment settings; do not commit actual values to the repository.
+Portainer's Git deployment clones the project and builds the web app from its Dockerfile. The Compose stack includes both the annotator and the Speaches speech recognition service. To deploy without Speaches, use the CLI command `docker compose up --build -d annotator` from the cloned project directory instead of deploying the full Portainer stack.
+
+### Basic Git deployment
+
+1. In Portainer, create a Stack using the project's Git repository and set **Compose path** to `docker-compose.yml`.
+2. Set the environment variables below in the Stack's **Environment variables** section. Do not commit passwords, signing secrets, or private host details to the repository.
+3. Set a stable `DATA_PATH` for uploaded recordings and transcripts. Keep it unchanged across updates.
+4. Deploy the Stack.
 
 | Variable | Purpose | Example |
 | --- | --- | --- |
 | `APP_PASSWORD` | Owner sign-in password, at least 12 characters | Set privately in Portainer |
 | `APP_SECRET` | Cookie signing secret, at least 32 random characters | Set privately in Portainer |
-| `APP_BIND_IP` | Host interface to bind | VM's private LAN address |
-| `APP_PORT` | Host port | `8080` |
 | `DATA_PATH` | Persistent host directory for session media | `/path/on/host/session-data` |
-| `PUBLIC_BASE_URL` | HTTPS origin, when configured | Leave empty for private HTTP |
+| `APP_BIND_IP` | Host interface for the optional published port; defaults to loopback | `127.0.0.1` |
+| `APP_PORT` | Optional host port; defaults to `8080` | `8080` |
+| `PUBLIC_BASE_URL` | Public HTTPS origin when using HTTPS | `https://annotator.example.net` |
 
-Use a fixed `DATA_PATH` across Stack updates. The Docker Compose project creates and uses the persistent named volume `annotator_db` for SQLite. The optional speech service stores downloaded model files in `session-annotator_speaches_models`. Keep these volumes when recreating the Stack. To omit the speech service, start only the `annotator` service; the configured default remains text-only.
+The Compose stack uses the named volume `annotator_db` for SQLite and `session-annotator_speaches_models` for downloaded Speaches models. Keep these volumes when recreating the Stack.
+
+### Git deployment behind Traefik
+
+The repository includes `deploy/portainer/compose.traefik.yml`, a Compose override for the v1.1.0 stack. It adds Traefik labels and connects the annotator to Traefik's existing Docker network. The app and Speaches remain on the Compose default network so the app can reach `http://speaches:8000`; Speaches is not exposed through Traefik.
+
+Requirements:
+
+- A Docker Standalone endpoint managed by Portainer, with the Git repository deployment option available.
+- A Traefik container already running on that same Docker endpoint.
+- An existing Docker network shared by Traefik and the stack. Use the exact network name as `TRAEFIK_NETWORK`.
+- A private hostname and HTTPS entrypoint configured in Traefik. The example override uses the `websecure` entrypoint and TLS; if your entrypoint has another name, edit the override accordingly.
+- The hostname must resolve through your approved private access path. Do not expose the app or its media publicly.
+
+Deployment steps:
+
+1. Create or edit the Stack using the project Git repository and `main` branch.
+2. Set **Compose path** to `docker-compose.yml`.
+3. Under **Additional paths**, add `deploy/portainer/compose.traefik.yml`. It must exist in the Git repository; Portainer merges it with the base Compose file.
+4. Set the required environment variables below in Portainer. Keep these values in Portainer's Stack environment settings, not in the public Git repository.
+5. Deploy or pull and redeploy the Stack.
+
+| Variable | Purpose | Example |
+| --- | --- | --- |
+| `APP_PASSWORD` | Owner sign-in password, at least 12 characters | Set privately in Portainer |
+| `APP_SECRET` | Cookie signing secret, at least 32 random characters | Set privately in Portainer |
+| `PUBLIC_BASE_URL` | Full HTTPS origin used by the app | `https://annotator.example.net` |
+| `TRAEFIK_HOST` | Hostname only, without scheme or path | `annotator.example.net` |
+| `TRAEFIK_NETWORK` | Existing Docker network shared with Traefik | `traefik-public` |
+| `DATA_PATH` | Persistent host directory for session media | `/path/on/host/session-data` |
+
+`PUBLIC_BASE_URL` and `TRAEFIK_HOST` must refer to the same hostname. Leave `APP_BIND_IP` unset to keep the published host port bound to loopback; Traefik reaches the app over the shared Docker network. If setting `DATA_PATH` to a host path, make sure it exists and is writable by Docker. Preserve `DATA_PATH`, `annotator_db`, and `session-annotator_speaches_models` when updating the Stack.
 
 ## Existing data layout
 

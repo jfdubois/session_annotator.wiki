@@ -37,7 +37,8 @@ Portainer's Git deployment clones the project and builds the web app from its Do
 | `APP_SECRET` | Cookie signing secret, at least 32 random characters | Set privately in Portainer |
 | `DATA_PATH` | Persistent host directory for session media | `/path/on/host/session-data` |
 | `APP_BIND_IP` | Host interface for the optional published port; defaults to loopback | `127.0.0.1` |
-| `APP_PORT` | Optional host port; defaults to `8080` | `8080` |
+| `APP_PORT` | Host-published port for direct access; defaults to `8080` | `8080` |
+| `APP_CONTAINER_PORT` | App's internal listening port; defaults to `8000` | `8000` |
 | `PUBLIC_BASE_URL` | Public HTTPS origin when using HTTPS | `https://annotator.example.net` |
 
 The Compose stack uses the named volume `annotator_db` for SQLite and `session-annotator_speaches_models` for downloaded Speaches models. Keep these volumes when recreating the Stack.
@@ -70,8 +71,10 @@ Deployment steps:
 | `TRAEFIK_HOST` | Hostname only, without scheme or path | `annotator.example.net` |
 | `TRAEFIK_NETWORK` | Existing Docker network shared with Traefik | `traefik-public` |
 | `DATA_PATH` | Persistent host directory for session media | `/path/on/host/session-data` |
+| `APP_PORT` | Host-published port for direct access | `5000` |
+| `APP_CONTAINER_PORT` | App's internal listening port; used as Traefik's backend port | `3579` |
 
-`PUBLIC_BASE_URL` and `TRAEFIK_HOST` must refer to the same hostname. Leave `APP_BIND_IP` unset to keep the published host port bound to loopback; Traefik reaches the app over the shared Docker network. If setting `DATA_PATH` to a host path, make sure it exists and is writable by Docker. Preserve `DATA_PATH`, `annotator_db`, and `session-annotator_speaches_models` when updating the Stack.
+`PUBLIC_BASE_URL` and `TRAEFIK_HOST` must refer to the same hostname. Compose maps ports in `host:container` order: `APP_PORT=5000` and `APP_CONTAINER_PORT=3579` produce `5000:3579`, so direct access uses host port `5000` while the app listens inside its container on port `3579`. The Traefik override sets `traefik.http.services.session-annotator.loadbalancer.server.port` to `APP_CONTAINER_PORT`; with the standard Docker provider network route, Traefik targets the container's internal port, not the host-published port. Leave `APP_BIND_IP` unset to keep direct host access loopback-bound; Traefik reaches the app over the shared Docker network. If setting `DATA_PATH` to a host path, make sure it exists and is writable by Docker. Preserve `DATA_PATH`, `annotator_db`, and `session-annotator_speaches_models` when updating the Stack.
 
 ## Existing data layout
 
